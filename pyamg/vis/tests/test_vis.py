@@ -3,12 +3,32 @@
 import tempfile
 import os
 
-from scipy.sparse import csr_array
+import pytest
+from scipy.sparse import coo_array, csc_matrix, csr_array, csr_matrix
 from numpy import array, ones, uint32
 
 from numpy.testing import TestCase
 
 from pyamg.vis import vis_aggregate_groups
+
+
+@pytest.mark.parametrize('sparse_type', [csr_array, coo_array, csr_matrix, csc_matrix])
+def test_plotaggs_sparse_inputs(sparse_type):
+    """Draw a triangle and a separate one-node aggregate."""
+    Figure = pytest.importorskip('matplotlib.figure').Figure
+    pytest.importorskip('shapely')
+    from pyamg.vis.aggviz import plotaggs
+
+    vertices = array([[0, 0], [1, 0], [0, 1], [4, 1]])
+    aggregates = sparse_type([[1, 0], [1, 0], [1, 0], [0, 1]])
+    graph = sparse_type([[0, 1, 1, 0], [1, 0, 1, 0], [1, 1, 0, 0], [0, 0, 0, 0]])
+    ax = Figure().subplots()
+
+    plotaggs(aggregates, vertices, graph, ax)
+
+    triangle, singleton = ax.patches
+    assert triangle.get_path().contains_point((0.25, 0.25))
+    assert singleton.get_path().contains_point((4, 1))
 
 
 class TestVis(TestCase):
