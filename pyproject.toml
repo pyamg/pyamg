@@ -65,6 +65,8 @@ style = [
 ]
 test = [
     "pytest",
+    "matplotlib",
+    "shapely",
 ]
 
 [project.urls]

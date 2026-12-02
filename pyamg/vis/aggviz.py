@@ -1,7 +1,5 @@
 """Plot aggregates."""
 
-import numpy as np
-
 try:
     import matplotlib
     import matplotlib.pyplot as plt
@@ -64,8 +62,10 @@ def plotaggs(AggOp, V, G, ax,
     if buffer is None:
         buffer = (0.1, -0.05)
 
-    for aggnum, agg in enumerate(AggOp.T):                 # for each aggregate
-        aggids = agg.indices                               # get the indices
+    AggOp = AggOp.tocsc()
+    G = G.tocsr()
+    for aggnum in range(AggOp.shape[1]):
+        aggids = AggOp.indices[AggOp.indptr[aggnum]:AggOp.indptr[aggnum + 1]]
 
         todraw = []                                        # collect things to draw
         if len(aggids) == 1:
@@ -75,8 +75,8 @@ def plotaggs(AggOp, V, G, ax,
             todraw.append(newobj)
 
         for i in aggids:                                   # for each point in the aggregate
-            nbrs = G[i, :].indices                     # get the neighbors in the graph
-            nbrs = np.array([k for k in nbrs if k != i])   # remove i from the neighbors
+            nbrs = G.indices[G.indptr[i]:G.indptr[i + 1]]
+            nbrs = nbrs[nbrs != i]
 
             for j1 in nbrs:                                # for each neighbor
                 found = False                              # mark if a triad is found
