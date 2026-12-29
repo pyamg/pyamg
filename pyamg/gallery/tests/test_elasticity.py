@@ -3,7 +3,7 @@ import numpy as np
 from scipy.sparse import coo_array
 from pyamg.gallery.elasticity import linear_elasticity, \
     linear_elasticity_p1, \
-    q12d_local, p12d_local, p13d_local
+    q12d, q12d_local, p12d_local, p13d_local
 
 from numpy.testing import TestCase, assert_almost_equal
 
@@ -87,6 +87,36 @@ class TestLinearElasticityGrid(TestCase):
 
         assert_almost_equal(A.toarray(), A_expected)
         assert_almost_equal(B, B_expected)
+
+    def test_rectangular(self):
+        """Compare with an element-by-element assembly on non-square grids."""
+        E, nu = 1.0, 0.3
+        lame = E * nu / ((1 + nu) * (1 - 2 * nu))
+        mu = E / (2 + 2 * nu)
+
+        for X, Y in [(2, 4), (4, 2), (3, 5), (5, 3)]:
+            for DX, DY in [(1.0, 1.0), (1.0, 0.5)]:
+                K = q12d_local(np.array([[0, 0], [DX, 0], [DX, DY], [0, DY]]), lame, mu)
+
+                # nodes are numbered along x first, as in B
+                nodes = [(i, j) for j in range(Y + 1) for i in range(X + 1)]
+                A_expected = np.zeros((2 * len(nodes), 2 * len(nodes)))
+                for i, j in nodes:
+                    if i < X and j < Y:
+                        corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                        dofs = [2 * nodes.index(c) + d for c in corners for d in (0, 1)]
+                        A_expected[np.ix_(dofs, dofs)] += K
+
+                A, B = q12d((X, Y), spacing=(DX, DY), E=E, nu=nu, dirichlet_boundary=False)
+                assert_almost_equal(A.toarray(), A_expected)
+                assert_almost_equal(A @ B, 0*B)
+
+                # with Dirichlet conditions, only the interior nodes of this mesh remain
+                interior = [2 * n + d for n, (i, j) in enumerate(nodes)
+                            if 0 < i < X and 0 < j < Y for d in (0, 1)]
+                A, B_interior = linear_elasticity((X-1, Y-1), spacing=(DX, DY), E=E, nu=nu)
+                assert_almost_equal(A.toarray(), A_expected[np.ix_(interior, interior)])
+                assert_almost_equal(B_interior, B[interior])
 
 
 class TestLocalStiffnessMatrix(TestCase):
