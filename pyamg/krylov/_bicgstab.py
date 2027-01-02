@@ -12,7 +12,7 @@ def bicgstab(A, b, x0=None, tol=1e-5, criteria='rr',
              callback=None, residuals=None):
     """Biconjugate Gradient Algorithm with Stabilization.
 
-    Solves the linear system Ax = b. Left preconditioning is supported.
+    Solves the linear system Ax = b. Right preconditioning is supported.
 
     Parameters
     ----------
@@ -34,7 +34,8 @@ def bicgstab(A, b, x0=None, tol=1e-5, criteria='rr',
     maxiter : int
         Maximum number of iterations allowed.
     M : array, matrix, sparse matrix, LinearOperator
-        Inverted preconditioner of size (n,n), i.e. solve M A x = M b.
+        Inverse preconditioner of size (n,n), applied on the right.
+        The iteration uses ``A @ (M @ p)`` for a search direction ``p``.
     callback : function
         User-supplied function is called after each iteration as
         ``callback(xk)``, where xk is the current solution vector.
