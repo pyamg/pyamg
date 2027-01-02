@@ -75,6 +75,18 @@ class TestL2Norm(np.testing.TestCase):
 
     """
 
+    def test_l2norm_complex(self):
+        """Integrate |x + iy| squared on the unit right triangle."""
+        V = np.array([[0., 0.], [1., 0.], [0., 1.]])
+        E = np.array([[0, 1, 2]])
+        for degree in (1, 2):
+            mesh = fem.Mesh(V, E, degree=degree)
+            x, y = (mesh.V if degree == 1 else mesh.V2).T
+            norm = fem.l2norm(x + 1j*y, mesh)
+            # The integrals of x**2 and y**2 are each 1/12.
+            np.testing.assert_allclose(norm, np.sqrt(1 / 6))
+            assert np.isrealobj(norm)
+
     def test_l2norm(self):
         """Test L2-norm."""
         data = np.load(os.path.join(mesh_dir, 'square_mesh.npz'))
