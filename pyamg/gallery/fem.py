@@ -389,7 +389,7 @@ def l2norm(u, mesh):
 
         # add up each quadrature point
         for wv, xv, yv in zip(ww, xx, yy, strict=False):
-            val += (jac / 2) * wv * np.dot(u[e[I]], basis(xv, yv))**2
+            val += (jac / 2) * wv * abs(np.dot(u[e[I]], basis(xv, yv)))**2
 
     # take the square root for the norm
     return np.sqrt(val)
