@@ -53,7 +53,7 @@ def fgmres(A, b, x0=None, tol=1e-5,
           and restart is the max number of inner iterations.
         - Defaults to min(n,40) if ``restart=None``.
     M : array, matrix, sparse matrix, LinearOperator
-        Inverted preconditioner of size (n,n), i.e. solve M A x = M b.
+        Right inverse preconditioner of size (n,n), applied before A.
         M need not be stationary for ``fgmres``.
     callback : function
         User-supplied function is called after each iteration as
